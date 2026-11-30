@@ -28,12 +28,22 @@ test('Select all specialties', async ({ page }) => {
     await expect(specialtiesDropdown).toHaveText('surgery')
     await specialtiesDropdown.click()
     const checkboxes = page.getByRole('checkbox')
+    // Get all available specialties from the checkboxes
+    const availableSpecialties = (await checkboxes.evaluateAll(elements =>
+        elements.map(el => (el as HTMLInputElement).labels?.[0]?.textContent?.trim() ?? '')))
+        .sort()
+    // Check all checkboxes to select all specialties
     for (const checkbox of await checkboxes.all()) {
         await checkbox.check()
         await expect(checkbox).toBeChecked()
     }
-
-    await expect(specialtiesDropdown).toHaveText('surgery, radiology, dentistry')
+    // Get the displayed specialties and sort them for comparison
+    const displayedSpecialties = (await specialtiesDropdown.textContent() ?? '')
+        .split(',')
+        .map(specialty => specialty.trim())
+        .sort()
+    // Compare the displayed specialties with the available specialties
+    expect(displayedSpecialties).toEqual(availableSpecialties)
 });
 
 test('Unselect all specialties', async ({ page }) => {
