@@ -28,7 +28,7 @@ test('Select all specialties', async ({ page }) => {
     await expect(specialtiesDropdown).toHaveText('surgery')
     await specialtiesDropdown.click()
     const checkboxes = page.getByRole('checkbox')
-    const availableSpecialties =(await page.locator('.dropdown-content label').allInnerTexts())
+    const availableSpecialties = await page.locator('.dropdown-content label').allInnerTexts()
     for (const checkbox of await checkboxes.all()) {
         await checkbox.check()
         await expect(checkbox).toBeChecked()
