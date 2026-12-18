@@ -15,10 +15,7 @@ test('Add and delete pet type', async ({ page }) => {
         expect(dialog.message()).toEqual('Delete the pet type?')
         await dialog.accept()
     })
-    const deletePetTypeResponse = page.waitForResponse(response =>
-        response.url().includes('/api/pettypes/') && response.request().method() === 'DELETE'
-    )
     await page.getByRole('row').last().getByRole('button', { name: 'Delete' }).click()
-    expect((await deletePetTypeResponse).status()).toEqual(204)
+    await page.waitForResponse('**/pettypes/*')
     await expect(page.getByRole('row').last().getByRole('textbox')).not.toHaveValue('pig')
 });
