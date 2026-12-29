@@ -16,8 +16,7 @@ test.describe('Owners table', () => {
     });
 
     test('Validate owners count of the Madison city', async ({ page }) => {
-        const madisonOwners = page.getByRole('row').filter({ has: page.locator('td').nth(2).getByText('Madison') })
-        await expect(madisonOwners).toHaveCount(4)
+        await expect(page.getByRole('row', { name: 'Madison' })).toHaveCount(4)
     });
 
     test('Validate search by Last Name', async ({ page }) => {
@@ -38,21 +37,20 @@ test.describe('Owners table', () => {
     });
 
     test('Validate phone number and pet name on the Owner Information page', async ({ page }) => {
-        const ownerByPhone = page.getByRole('row').filter({ has: page.locator('td').nth(3).getByText('6085552765') })
-        const petName = (await ownerByPhone.locator('td').last().textContent()) ?? ''
+        const ownerByPhone = page.getByRole('row', { name: '6085552765' })
+        const petName = (await ownerByPhone.locator('td').last().textContent())
         await ownerByPhone.getByRole('link').click()
         await expect(page.getByRole('row', { name: 'Telephone' }).locator('td')).toHaveText('6085552765')
-        await expect(page.locator('app-pet-list dd').first()).toHaveText(petName)
-
+        await expect(page.locator('app-pet-list dd').first()).toHaveText(petName!)
     });
 
     test('Validate pets of the Madison city', async ({ page }) => {
         const petNames = []
-        const madisonRows = page.getByRole('row').filter({ has: page.locator('td').nth(2).getByText('Madison') })
+        const madisonRows = page.getByRole('row', { name: 'Madison' })
         await expect(madisonRows.first()).toBeVisible()
         for (const row of await madisonRows.all()) {
             const petName = await row.locator('td').last().textContent()
-            petNames.push(petName?.trim() ?? '')
+            petNames.push(petName!.trim())
         }
         expect(petNames).toEqual(['Leo', 'George', 'Mulligan', 'Freddy'])
     });
