@@ -38,7 +38,7 @@ test.describe('Owners table', () => {
 
     test('Validate phone number and pet name on the Owner Information page', async ({ page }) => {
         const ownerByPhone = page.getByRole('row', { name: '6085552765' })
-        const petName = (await ownerByPhone.locator('td').last().textContent())
+        const petName = await ownerByPhone.locator('td').last().textContent()
         await ownerByPhone.getByRole('link').click()
         await expect(page.getByRole('row', { name: 'Telephone' }).locator('td')).toHaveText('6085552765')
         await expect(page.locator('app-pet-list dd').first()).toHaveText(petName!)
